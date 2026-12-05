@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Librarian Dashboard - Library Management System{% endblock %}
+{% block page_heading %}Librarian Dashboard{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">Welcome back, {{ request.user.get_full_name|default:request.user.username }}!</h4>
+            <p class="text-muted mb-0">Here is an overview of your library inventory, members, and borrowing activity.</p>
+        </div>
+        <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2">Administrator / Librarian</span>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small">Total Books</div>
+                    <div class="fs-3 fw-bold">{{ total_books }}</div>
+                    <div class="text-muted small">{{ total_copies }} total copies</div>
+                </div>
+                <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-journal-text"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small">Available Books</div>
+                    <div class="fs-3 fw-bold text-success">{{ available_titles }}</div>
+                    <div class="text-muted small">{{ available_copies }} copies on shelf</div>
+                </div>
+                <span class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small">Borrowed Books</div>
+                    <div class="fs-3 fw-bold text-info">{{ borrowed_books }}</div>
+                    <div class="text-muted small">Active transactions</div>
+                </div>
+                <span class="stat-icon bg-info-subtle text-info"><i class="bi bi-book-half"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small">Registered Members</div>
+                    <div class="fs-3 fw-bold">{{ registered_members }}</div>
+                    <div class="text-muted small">Student accounts</div>
+                </div>
+                <span class="stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-people"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small">Overdue Books</div>
+                    <div class="fs-3 fw-bold text-danger">{{ overdue_books }}</div>
+                    <div class="text-muted small">Needs follow-up</div>
+                </div>
+                <span class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle"></i></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Tables -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-arrow-left-right me-2 text-primary"></i>Recent Borrowing Transactions</h6>
+                <a href="{% url 'borrowing_list' %}" class="btn btn-sm btn-outline-primary">Manage All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_borrowings %}
+                            <tr>
+                                <td class="fw-medium">{{ item.book.title }}</td>
+                                <td>{{ item.member.get_full_name|default:item.member.username }}</td>
+                                <td>{{ item.due_date|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if item.status == 'Returned' %}
+                                        <span class="badge bg-success">{{ item.status }}</span>
+                                    {% elif item.status == 'Overdue' %}
+                                        <span class="badge bg-danger">{{ item.status }}</span>
+                                    {% elif item.status == 'Return Requested' %}
+                                        <span class="badge bg-warning text-dark">{{ item.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-primary">{{ item.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No borrowing transactions recorded yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-book me-2 text-primary"></i>Recently Added Books</h6>
+                <a href="{% url 'book_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Available</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in recent_books %}
+                            <tr>
+                                <td class="fw-medium"><a href="{% url 'book_detail' book.pk %}" class="text-decoration-none">{{ book.title }}</a></td>
+                                <td>{{ book.author }}</td>
+                                <td>{{ book.category.name|default:"Uncategorized" }}</td>
+                                <td>
+                                    <span class="badge {% if book.available_copies > 0 %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">
+                                        {{ book.available_copies }} / {{ book.total_copies }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No books in the catalog yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

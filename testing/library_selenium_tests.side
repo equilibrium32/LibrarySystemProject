@@ -1,0 +1,89 @@
+{
+  "id": "library-management-selenium-suite",
+  "version": "2.0",
+  "name": "Library Management System",
+  "url": "http://127.0.0.1:8000",
+  "tests": [
+    {
+      "id": "test-1-login-logout",
+      "name": "1. User Login and Logout",
+      "commands": [
+        { "id": "c1", "command": "open", "target": "/login/", "value": "" },
+        { "id": "c2", "command": "type", "target": "id=id_username", "value": "librarian" },
+        { "id": "c3", "command": "type", "target": "id=id_password", "value": "YOUR_LIBRARIAN_PASSWORD" },
+        { "id": "c4", "command": "clickAndWait", "target": "css=button[type='submit']", "value": "" },
+        { "id": "c5", "command": "assertText", "target": "css=h1.h5", "value": "Librarian Dashboard" },
+        { "id": "c6", "command": "clickAndWait", "target": "css=form[action='/logout/'] button[type='submit']", "value": "" },
+        { "id": "c7", "command": "assertElementPresent", "target": "id=id_username", "value": "" }
+      ]
+    },
+    {
+      "id": "test-2-add-book",
+      "name": "2. Adding a New Book",
+      "commands": [
+        { "id": "c8", "command": "open", "target": "/books/", "value": "" },
+        { "id": "c9", "command": "clickAndWait", "target": "css=a[href='/books/add/']", "value": "" },
+        { "id": "c10", "command": "type", "target": "id=id_title", "value": "Selenium Test Book" },
+        { "id": "c11", "command": "type", "target": "id=id_author", "value": "Jane Doe" },
+        { "id": "c12", "command": "type", "target": "id=id_isbn", "value": "9780131103627" },
+        { "id": "c13", "command": "type", "target": "id=id_publisher", "value": "Prentice Hall" },
+        { "id": "c14", "command": "type", "target": "id=id_published_year", "value": "2020" },
+        { "id": "c15", "command": "type", "target": "id=id_total_copies", "value": "4" },
+        { "id": "c16", "command": "type", "target": "id=id_available_copies", "value": "4" },
+        { "id": "c17", "command": "clickAndWait", "target": "css=main form button[type='submit']", "value": "" },
+        { "id": "c18", "command": "assertText", "target": "css=.alert-success", "value": "*Selenium Test Book*" }
+      ]
+    },
+    {
+      "id": "test-3-view-books",
+      "name": "3. Viewing Existing Books",
+      "commands": [
+        { "id": "c19", "command": "open", "target": "/books/", "value": "" },
+        { "id": "c20", "command": "assertElementPresent", "target": "id=booksTable", "value": "" },
+        { "id": "c21", "command": "type", "target": "id=bookSearchInput", "value": "Selenium Test Book" },
+        { "id": "c22", "command": "pause", "target": "500", "value": "" },
+        { "id": "c23", "command": "assertText", "target": "id=booksTableBody", "value": "*Selenium Test Book*" }
+      ]
+    },
+    {
+      "id": "test-4-update-book",
+      "name": "4. Updating a Book",
+      "commands": [
+        { "id": "c24", "command": "open", "target": "/books/?q=Selenium+Test+Book", "value": "" },
+        { "id": "c25", "command": "clickAndWait", "target": "linkText=Edit", "value": "" },
+        { "id": "c26", "command": "type", "target": "id=id_title", "value": "Selenium Test Book Updated" },
+        { "id": "c27", "command": "clickAndWait", "target": "css=main form button[type='submit']", "value": "" },
+        { "id": "c28", "command": "assertText", "target": "css=h3.fw-bold", "value": "Selenium Test Book Updated" }
+      ]
+    },
+    {
+      "id": "test-5-delete-book",
+      "name": "5. Deleting a Book",
+      "commands": [
+        { "id": "c29", "command": "open", "target": "/books/?q=Selenium+Test+Book+Updated", "value": "" },
+        { "id": "c30", "command": "click", "target": "css=button[data-bs-target='#confirmDeleteModal']", "value": "" },
+        { "id": "c31", "command": "waitForElementVisible", "target": "css=#confirmDeleteModal .btn-danger", "value": "3000" },
+        { "id": "c32", "command": "clickAndWait", "target": "css=#confirmDeleteModal .btn-danger", "value": "" },
+        { "id": "c33", "command": "assertText", "target": "css=.alert-success", "value": "*has been deleted*" }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "default-suite",
+      "name": "Library CRUD & Auth Suite",
+      "persistSession": true,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "test-1-login-logout",
+        "test-2-add-book",
+        "test-3-view-books",
+        "test-4-update-book",
+        "test-5-delete-book"
+      ]
+    }
+  ],
+  "urls": ["http://127.0.0.1:8000"],
+  "plugins": []
+}

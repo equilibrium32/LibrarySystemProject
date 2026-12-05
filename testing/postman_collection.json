@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "Library Management System API Tests",
+    "description": "Postman collection for testing existing DRF Token Authentication, Book endpoints, Availability endpoint, and Role-Based Access Control.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "librarian_username", "value": "librarian" },
+    { "key": "librarian_password", "value": "" },
+    { "key": "student_username", "value": "" },
+    { "key": "student_password", "value": "" },
+    { "key": "librarian_token", "value": "" },
+    { "key": "student_token", "value": "" },
+    { "key": "book_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Unauthorized GET /api/books/ (Expect 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 401 Unauthorized', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "pm.test('Response is JSON with detail', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('detail');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/books/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "books", ""]
+        }
+      }
+    },
+    {
+      "name": "2. Obtain Librarian Token (POST /api/token-auth/)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Token returned in JSON', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('token');",
+              "    pm.collectionVariables.set('librarian_token', jsonData.token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{librarian_username}}\",\n  \"password\": \"{{librarian_password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/token-auth/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "token-auth", ""]
+        }
+      }
+    },
+    {
+      "name": "3. Authenticated GET /api/books/ (Expect 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is JSON array of books', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    if (jsonData.length > 0) {",
+              "        pm.expect(jsonData[0]).to.have.all.keys('id', 'title', 'author', 'isbn', 'publisher', 'published_year', 'category', 'category_name', 'description', 'total_copies', 'available_copies', 'is_available', 'cover_image_url', 'date_added');",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token {{librarian_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/books/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "books", ""]
+        }
+      }
+    },
+    {
+      "name": "4. Librarian POST /api/books/ (Expect 201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Created book JSON matches payload', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.title).to.eql('Designing Data-Intensive Applications');",
+              "    pm.collectionVariables.set('book_id', jsonData.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token {{librarian_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Designing Data-Intensive Applications\",\n  \"author\": \"Martin Kleppmann\",\n  \"isbn\": \"9781449373320\",\n  \"publisher\": \"O'Reilly Media\",\n  \"published_year\": 2017,\n  \"total_copies\": 3,\n  \"available_copies\": 3\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/books/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "books", ""]
+        }
+      }
+    },
+    {
+      "name": "5. GET Book Availability (/api/books/{{book_id}}/availability/)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Availability JSON has expected fields', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('available_copies');",
+              "    pm.expect(jsonData).to.have.property('is_available');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Token {{librarian_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/books/{{book_id}}/availability/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "books", "{{book_id}}", "availability", ""]
+        }
+      }
+    },
+    {
+      "name": "6. Obtain Student Token & Test 403 Forbidden on POST /api/books/",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Student blocked from creating books (403 Forbidden)', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Token {{student_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Unauthorized Book\",\n  \"author\": \"Student\",\n  \"isbn\": \"9780000000001\",\n  \"published_year\": 2024,\n  \"available_copies\": 1\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/books/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "books", ""]
+        }
+      }
+    }
+  ]
+}

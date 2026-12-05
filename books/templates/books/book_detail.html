@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} - Library Management System{% endblock %}
+{% block page_heading %}Book Details{% endblock %}
+
+{% block content %}
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <a href="{% url 'book_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Books
+    </a>
+    {% if request.user.is_staff or request.user.is_superuser %}
+        <div class="d-flex gap-2">
+            <a href="{% url 'book_update' book.pk %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-pencil me-1"></i>Edit Book
+            </a>
+            <button
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal"
+                data-delete-url="{% url 'book_delete' book.pk %}"
+                data-item-name="{{ book.title }}"
+            >
+                <i class="bi bi-trash me-1"></i>Delete Book
+            </button>
+        </div>
+    {% endif %}
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="img-fluid rounded border shadow-sm" style="max-height: 280px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-light border rounded d-flex flex-column align-items-center justify-content-center text-muted p-4" style="height: 240px;">
+                        <i class="bi bi-book display-4 mb-2"></i>
+                        <span class="small">No Cover Image</span>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-9">
+                <div id="detailFetchAlert"></div>
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h3 class="fw-bold mb-1">{{ book.title }}</h3>
+                        <p class="text-muted mb-0">by <strong>{{ book.author }}</strong></p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="bookAvailabilityBadge" class="badge fs-6 {% if book.available_copies > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if book.available_copies > 0 %}
+                                Available ({{ book.available_copies }} of {{ book.total_copies }})
+                            {% else %}
+                                Unavailable (0 of {{ book.total_copies }})
+                            {% endif %}
+                        </span>
+                        <button type="button" id="refreshAvailabilityBtn" data-book-id="{{ book.pk }}" class="btn btn-outline-secondary btn-sm" title="Check live availability">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row g-3 small mb-3">
+                    <div class="col-sm-6 col-md-4">
+                        <div class="text-muted">ISBN</div>
+                        <div class="fw-semibold"><code>{{ book.isbn }}</code></div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="text-muted">Category</div>
+                        <div class="fw-semibold">{{ book.category.name|default:"Uncategorized" }}</div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="text-muted">Publication Year</div>
+                        <div class="fw-semibold">{{ book.published_year }}</div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="text-muted">Publisher</div>
+                        <div class="fw-semibold">{{ book.publisher|default:"N/A" }}</div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="text-muted">Date Added</div>
+                        <div class="fw-semibold">{{ book.date_added|date:"M d, Y" }}</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="text-muted small mb-1">Description</div>
+                    <p class="mb-0">{{ book.description|default:"No description provided for this book." }}</p>
+                </div>
+
+                {% block book_detail_actions %}
+                    {% if not request.user.is_staff and not request.user.is_superuser %}
+                        <div class="pt-2">
+                            {% if has_active_borrowing %}
+                                <span class="badge bg-info-subtle text-info fs-6 px-3 py-2">
+                                    <i class="bi bi-bookmark-check me-1"></i>You currently have this book borrowed
+                                </span>
+                                <a href="{% url 'my_borrowings' %}" class="btn btn-outline-primary btn-sm ms-2">View My Borrowings</a>
+                            {% elif book.available_copies > 0 %}
+                                <form id="ajaxBorrowForm" data-book-id="{{ book.pk }}" method="post" action="{% url 'borrow_book' book.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-journal-plus me-1"></i>Borrow Book
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button type="button" class="btn btn-secondary" disabled>
+                                    <i class="bi bi-x-circle me-1"></i>No Copies Available
+                                </button>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

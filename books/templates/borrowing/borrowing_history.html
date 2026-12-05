@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}My Borrowings - Library Management System{% endblock %}
+{% block page_heading %}My Borrowing History{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">Track your borrowed books, due dates, and return requests.</p>
+    <a href="{% url 'book_list' %}" class="btn btn-primary">
+        <i class="bi bi-book me-1"></i>Browse Available Books
+    </a>
+</div>
+
+<!-- Search & Filter -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'my_borrowings' %}" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="historySearch" class="form-label small text-muted mb-1">Search</label>
+                <input type="text" name="q" id="historySearch" value="{{ search_query }}" class="form-control" placeholder="Search by book title or ISBN...">
+            </div>
+            <div class="col-md-4">
+                <label for="historyStatus" class="form-label small text-muted mb-1">Status</label>
+                <select name="status" id="historyStatus" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <a href="{% url 'my_borrowings' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Student Borrowing History Table -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Borrow Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in page_obj %}
+                    <tr class="{% if item.status == 'Overdue' or item.is_overdue %}table-danger{% endif %}">
+                        <td>
+                            <a href="{% url 'book_detail' item.book.pk %}" class="fw-semibold text-decoration-none">{{ item.book.title }}</a>
+                            <div class="small text-muted">{{ item.book.author }}</div>
+                        </td>
+                        <td>{{ item.borrow_date|date:"M d, Y" }}</td>
+                        <td>
+                            {{ item.due_date|date:"M d, Y" }}
+                            {% if item.is_overdue %}
+                                <span class="badge bg-danger ms-1">Overdue</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.return_date|date:"M d, Y"|default:"—" }}</td>
+                        <td>
+                            {% if item.status == 'Returned' %}
+                                <span class="badge bg-success">{{ item.status }}</span>
+                            {% elif item.status == 'Overdue' %}
+                                <span class="badge bg-danger">{{ item.status }}</span>
+                            {% elif item.status == 'Return Requested' %}
+                                <span class="badge bg-warning text-dark">{{ item.status }}</span>
+                            {% else %}
+                                <span class="badge bg-primary">{{ item.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end text-nowrap">
+                            {% if item.status == 'Borrowed' or item.status == 'Overdue' %}
+                                <form method="post" action="{% url 'request_return' item.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-warning text-dark">Request Return</button>
+                                </form>
+                            {% elif item.status == 'Return Requested' %}
+                                <span class="text-muted small">Pending librarian approval</span>
+                            {% else %}
+                                <span class="text-muted small">Completed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">You have no borrowing records yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white">
+        {% include 'includes/_pagination.html' %}
+    </div>
+</div>
+{% endblock %}

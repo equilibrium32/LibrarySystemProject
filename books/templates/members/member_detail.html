@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ member.get_full_name|default:member.username }} - Member Profile{% endblock %}
+{% block page_heading %}Member Details{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'member_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Members
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="fw-bold mb-1">{{ member.get_full_name|default:member.username }}</h5>
+                <p class="text-muted small mb-3">@{{ member.username }}</p>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4 text-muted">Student ID</dt>
+                    <dd class="col-sm-8"><code>{{ member.member_profile.student_id|default:"N/A" }}</code></dd>
+
+                    <dt class="col-sm-4 text-muted">Email</dt>
+                    <dd class="col-sm-8">{{ member.email|default:"—" }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Contact Info</dt>
+                    <dd class="col-sm-8">{{ member.member_profile.contact_info|default:"—" }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Joined</dt>
+                    <dd class="col-sm-8">{{ member.date_joined|date:"M d, Y" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="row g-3 h-100">
+            <div class="col-sm-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Active Borrowings</div>
+                        <div class="fs-2 fw-bold text-primary">{{ active_count }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Overdue Items</div>
+                        <div class="fs-2 fw-bold text-danger">{{ overdue_count }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Returned Books</div>
+                        <div class="fs-2 fw-bold text-success">{{ returned_count }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold">Borrowing History</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Borrow Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in borrowings %}
+                    <tr>
+                        <td class="fw-medium">
+                            <a href="{% url 'book_detail' item.book.pk %}" class="text-decoration-none">{{ item.book.title }}</a>
+                        </td>
+                        <td>{{ item.borrow_date|date:"M d, Y" }}</td>
+                        <td>{{ item.due_date|date:"M d, Y" }}</td>
+                        <td>{{ item.return_date|date:"M d, Y"|default:"—" }}</td>
+                        <td>
+                            {% if item.status == 'Returned' %}
+                                <span class="badge bg-success">{{ item.status }}</span>
+                            {% elif item.status == 'Overdue' %}
+                                <span class="badge bg-danger">{{ item.status }}</span>
+                            {% elif item.status == 'Return Requested' %}
+                                <span class="badge bg-warning text-dark">{{ item.status }}</span>
+                            {% else %}
+                                <span class="badge bg-primary">{{ item.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">This member has no borrowing history yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

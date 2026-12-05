@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Books - Library Management System{% endblock %}
+{% block page_heading %}Book Catalog{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">Browse, search, and filter books in the library collection.</p>
+    {% if request.user.is_staff or request.user.is_superuser %}
+        <a href="{% url 'book_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add New Book
+        </a>
+    {% endif %}
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'book_list' %}" class="row g-2 align-items-end" id="bookFilterForm">
+            <div class="col-md-5">
+                <label for="bookSearchInput" class="form-label small text-muted mb-1">Search</label>
+                <input type="text" name="q" id="bookSearchInput" value="{{ search_query }}" class="form-control" placeholder="Search by title, author, ISBN, or publisher...">
+            </div>
+            <div class="col-md-3">
+                <label for="bookCategorySelect" class="form-label small text-muted mb-1">Category</label>
+                <select name="category" id="bookCategorySelect" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="available" value="1" id="availableOnlyCheck" {% if available_only == '1' %}checked{% endif %}>
+                    <label class="form-check-label small" for="availableOnlyCheck">Available only</label>
+                </div>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <a href="{% url 'book_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+        <div id="booksLoadingIndicator" class="d-none mt-2 small text-primary">
+            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+            Searching catalog...
+        </div>
+    </div>
+</div>
+
+<div id="booksFetchAlert"></div>
+
+<!-- Books Table -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="booksTable" data-is-librarian="{% if request.user.is_staff or request.user.is_superuser %}true{% else %}false{% endif %}">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Category</th>
+                    <th>Year</th>
+                    <th>Copies</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="booksTableBody">
+                {% for book in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                {% if book.cover_image %}
+                                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-cover-thumb">
+                                {% else %}
+                                    <div class="book-cover-thumb bg-light d-flex align-items-center justify-content-center text-muted">
+                                        <i class="bi bi-book"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <a href="{% url 'book_detail' book.pk %}" class="fw-semibold text-decoration-none">{{ book.title }}</a>
+                                    {% if book.publisher %}
+                                        <div class="small text-muted">{{ book.publisher }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ book.author }}</td>
+                        <td><code>{{ book.isbn }}</code></td>
+                        <td>{{ book.category.name|default:"Uncategorized" }}</td>
+                        <td>{{ book.published_year }}</td>
+                        <td>
+                            <span class="badge {% if book.available_copies > 0 %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">
+                                {{ book.available_copies }} / {{ book.total_copies }}
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            {% if request.user.is_staff or request.user.is_superuser %}
+                                <a href="{% url 'book_update' book.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#confirmDeleteModal"
+                                    data-delete-url="{% url 'book_delete' book.pk %}"
+                                    data-item-name="{{ book.title }}"
+                                >
+                                    Delete
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No books matched your search criteria.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white" id="booksPaginationFooter">
+        {% include 'includes/_pagination.html' %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories - Library Management System{% endblock %}
+{% block page_heading %}Book Categories{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">Organize the library catalog by managing book categories.</p>
+    <a href="{% url 'category_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Add Category
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'category_list' %}" class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label for="categorySearch" class="form-label small text-muted mb-1">Search Categories</label>
+                <input type="text" name="q" id="categorySearch" value="{{ search_query }}" class="form-control" placeholder="Search by category name or description...">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+                <a href="{% url 'category_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Category Name</th>
+                    <th>Description</th>
+                    <th>Books</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in page_obj %}
+                    <tr>
+                        <td class="fw-semibold">{{ category.name }}</td>
+                        <td class="text-muted">{{ category.description|default:"—" }}</td>
+                        <td><span class="badge bg-secondary-subtle text-secondary">{{ category.book_count }}</span></td>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'category_update' category.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#confirmDeleteModal"
+                                data-delete-url="{% url 'category_delete' category.pk %}"
+                                data-item-name="{{ category.name }}"
+                            >
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">No categories found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white">
+        {% include 'includes/_pagination.html' %}
+    </div>
+</div>
+{% endblock %}

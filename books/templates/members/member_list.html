@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Registered Members - Library Management System{% endblock %}
+{% block page_heading %}Registered Members{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">View registered student/member accounts and their borrowing activity.</p>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'member_list' %}" class="row g-2 align-items-end">
+            <div class="col-md-9">
+                <label for="memberSearch" class="form-label small text-muted mb-1">Search Members</label>
+                <input type="text" name="q" id="memberSearch" value="{{ search_query }}" class="form-control" placeholder="Search by name, username, email, or student ID...">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+                <a href="{% url 'member_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Student ID</th>
+                    <th>Email</th>
+                    <th>Contact Info</th>
+                    <th>Active Borrows</th>
+                    <th>Total History</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ member.get_full_name|default:member.username }}</div>
+                            <div class="small text-muted">@{{ member.username }}</div>
+                        </td>
+                        <td><code>{{ member.member_profile.student_id|default:"N/A" }}</code></td>
+                        <td>{{ member.email|default:"—" }}</td>
+                        <td>{{ member.member_profile.contact_info|default:"—" }}</td>
+                        <td><span class="badge bg-info-subtle text-info">{{ member.active_borrowings }}</span></td>
+                        <td><span class="badge bg-secondary-subtle text-secondary">{{ member.total_borrowings }}</span></td>
+                        <td class="text-end">
+                            <a href="{% url 'member_detail' member.pk %}" class="btn btn-sm btn-outline-primary">View Profile</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No registered members found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white">
+        {% include 'includes/_pagination.html' %}
+    </div>
+</div>
+{% endblock %}

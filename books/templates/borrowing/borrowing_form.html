@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Borrowing{% else %}New Borrowing{% endif %} - Library Management System{% endblock %}
+{% block page_heading %}{% if is_edit %}Update Borrowing Transaction{% else %}Record New Borrowing{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'borrowing_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Borrowings
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        {% if is_edit %}
+            <div class="alert alert-light border mb-4">
+                <div><strong>Book:</strong> {{ borrowing.book.title }}</div>
+                <div><strong>Member:</strong> {{ borrowing.member.get_full_name|default:borrowing.member.username }}</div>
+                <div><strong>Borrow Date:</strong> {{ borrowing.borrow_date|date:"M d, Y" }}</div>
+            </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row g-3">
+                {% if not is_edit %}
+                    <div class="col-md-6">
+                        <label for="{{ form.member.id_for_label }}" class="form-label">Member</label>
+                        {{ form.member }}
+                        {% if form.member.errors %}
+                            <div class="text-danger small mt-1">{{ form.member.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.book.id_for_label }}" class="form-label">Book</label>
+                        {{ form.book }}
+                        {% if form.book.errors %}
+                            <div class="text-danger small mt-1">{{ form.book.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.borrow_date.id_for_label }}" class="form-label">Borrow Date</label>
+                        {{ form.borrow_date }}
+                        {% if form.borrow_date.errors %}
+                            <div class="text-danger small mt-1">{{ form.borrow_date.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.due_date.id_for_label }}" class="form-label">Due Date</label>
+                        {{ form.due_date }}
+                        {% if form.due_date.errors %}
+                            <div class="text-danger small mt-1">{{ form.due_date.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="col-md-6">
+                        <label for="{{ form.due_date.id_for_label }}" class="form-label">Due Date</label>
+                        {{ form.due_date }}
+                        {% if form.due_date.errors %}
+                            <div class="text-danger small mt-1">{{ form.due_date.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                        {{ form.status }}
+                        {% if form.status.errors %}
+                            <div class="text-danger small mt-1">{{ form.status.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>{% if is_edit %}Save Changes{% else %}Create Borrowing{% endif %}
+                </button>
+                <a href="{% url 'borrowing_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

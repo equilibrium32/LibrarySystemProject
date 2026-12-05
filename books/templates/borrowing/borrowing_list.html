@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Borrowing Transactions - Library Management System{% endblock %}
+{% block page_heading %}Borrowing & Return Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-danger-subtle text-danger fs-6 px-3 py-2">Overdue: {{ overdue_count }}</span>
+        <span class="badge bg-warning-subtle text-warning-emphasis fs-6 px-3 py-2">Return Requested: {{ return_requested_count }}</span>
+    </div>
+    <a href="{% url 'borrowing_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>New Borrowing
+    </a>
+</div>
+
+<!-- Search & Status Filter -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'borrowing_list' %}" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="borrowingSearch" class="form-label small text-muted mb-1">Search</label>
+                <input type="text" name="q" id="borrowingSearch" value="{{ search_query }}" class="form-control" placeholder="Search by book, ISBN, username, or student ID...">
+            </div>
+            <div class="col-md-4">
+                <label for="borrowingStatus" class="form-label small text-muted mb-1">Status</label>
+                <select name="status" id="borrowingStatus" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <a href="{% url 'borrowing_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Transactions Table -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Member</th>
+                    <th>Borrow Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in page_obj %}
+                    <tr class="{% if item.status == 'Overdue' or item.is_overdue %}table-danger{% endif %}">
+                        <td>
+                            <a href="{% url 'book_detail' item.book.pk %}" class="fw-semibold text-decoration-none">{{ item.book.title }}</a>
+                            <div class="small text-muted"><code>{{ item.book.isbn }}</code></div>
+                        </td>
+                        <td>
+                            {% if not item.member.is_staff and not item.member.is_superuser %}
+                                <a href="{% url 'member_detail' item.member.pk %}" class="text-decoration-none fw-medium">
+                                    {{ item.member.get_full_name|default:item.member.username }}
+                                </a>
+                            {% else %}
+                                {{ item.member.username }}
+                            {% endif %}
+                            {% if item.member.member_profile %}
+                                <div class="small text-muted">{{ item.member.member_profile.student_id }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.borrow_date|date:"M d, Y" }}</td>
+                        <td>
+                            {{ item.due_date|date:"M d, Y" }}
+                            {% if item.is_overdue %}
+                                <span class="badge bg-danger ms-1">Past Due</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.return_date|date:"M d, Y"|default:"—" }}</td>
+                        <td>
+                            {% if item.status == 'Returned' %}
+                                <span class="badge bg-success">{{ item.status }}</span>
+                            {% elif item.status == 'Overdue' %}
+                                <span class="badge bg-danger">{{ item.status }}</span>
+                            {% elif item.status == 'Return Requested' %}
+                                <span class="badge bg-warning text-dark">{{ item.status }}</span>
+                            {% else %}
+                                <span class="badge bg-primary">{{ item.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end text-nowrap">
+                            {% if item.status != 'Returned' %}
+                                <form method="post" action="{% url 'borrowing_return' item.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">Mark Returned</button>
+                                </form>
+                            {% endif %}
+                            <a href="{% url 'borrowing_update' item.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No borrowing records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white">
+        {% include 'includes/_pagination.html' %}
+    </div>
+</div>
+{% endblock %}

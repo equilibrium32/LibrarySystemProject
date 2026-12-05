@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Book{% else %}Add Book{% endif %} - Library Management System{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Book{% else %}Add New Book{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'book_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Books
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="{{ form.title.id_for_label }}" class="form-label">Title</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="text-danger small mt-1">{{ form.title.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                    <label for="{{ form.author.id_for_label }}" class="form-label">Author</label>
+                    {{ form.author }}
+                    {% if form.author.errors %}
+                        <div class="text-danger small mt-1">{{ form.author.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <label for="{{ form.isbn.id_for_label }}" class="form-label">ISBN</label>
+                    {{ form.isbn }}
+                    {% if form.isbn.errors %}
+                        <div class="text-danger small mt-1">{{ form.isbn.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <label for="{{ form.publisher.id_for_label }}" class="form-label">Publisher</label>
+                    {{ form.publisher }}
+                    {% if form.publisher.errors %}
+                        <div class="text-danger small mt-1">{{ form.publisher.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <label for="{{ form.published_year.id_for_label }}" class="form-label">Publication Year</label>
+                    {{ form.published_year }}
+                    {% if form.published_year.errors %}
+                        <div class="text-danger small mt-1">{{ form.published_year.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                        <div class="text-danger small mt-1">{{ form.category.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <label for="{{ form.total_copies.id_for_label }}" class="form-label">Total Copies</label>
+                    {{ form.total_copies }}
+                    {% if form.total_copies.errors %}
+                        <div class="text-danger small mt-1">{{ form.total_copies.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <label for="{{ form.available_copies.id_for_label }}" class="form-label">Available Copies</label>
+                    {{ form.available_copies }}
+                    {% if form.available_copies.errors %}
+                        <div class="text-danger small mt-1">{{ form.available_copies.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-12">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="text-danger small mt-1">{{ form.description.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-12">
+                    <label for="{{ form.cover_image.id_for_label }}" class="form-label">Cover Image (Optional)</label>
+                    {{ form.cover_image }}
+                    {% if form.cover_image.errors %}
+                        <div class="text-danger small mt-1">{{ form.cover_image.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>{% if is_edit %}Save Changes{% else %}Add Book{% endif %}
+                </button>
+                <a href="{% url 'book_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

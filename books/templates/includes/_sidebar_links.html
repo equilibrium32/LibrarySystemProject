@@ -1,0 +1,28 @@
+<div class="nav-section-label">Main</div>
+<a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+    <i class="bi bi-speedometer2"></i> Dashboard
+</a>
+
+{% if request.user.is_staff or request.user.is_superuser %}
+    <div class="nav-section-label">Librarian Tools</div>
+    <a href="{% url 'book_list' %}" class="nav-link {% if request.resolver_match.url_name in 'book_list,book_create,book_detail,book_update' %}active{% endif %}">
+        <i class="bi bi-book"></i> Books
+    </a>
+    <a href="{% url 'category_list' %}" class="nav-link {% if request.resolver_match.url_name in 'category_list,category_create,category_update' %}active{% endif %}">
+        <i class="bi bi-tags"></i> Categories
+    </a>
+    <a href="{% url 'borrowing_list' %}" class="nav-link {% if request.resolver_match.url_name in 'borrowing_list,borrowing_create,borrowing_update' %}active{% endif %}">
+        <i class="bi bi-arrow-left-right"></i> Borrowings
+    </a>
+    <a href="{% url 'member_list' %}" class="nav-link {% if request.resolver_match.url_name in 'member_list,member_detail' %}active{% endif %}">
+        <i class="bi bi-people"></i> Members
+    </a>
+{% else %}
+    <div class="nav-section-label">Student Catalog</div>
+    <a href="{% url 'book_list' %}" class="nav-link {% if request.resolver_match.url_name in 'book_list,book_detail' %}active{% endif %}">
+        <i class="bi bi-book"></i> Browse Books
+    </a>
+    <a href="{% url 'my_borrowings' %}" class="nav-link {% if request.resolver_match.url_name == 'my_borrowings' %}active{% endif %}">
+        <i class="bi bi-clock-history"></i> My Borrowings
+    </a>
+{% endif %}
